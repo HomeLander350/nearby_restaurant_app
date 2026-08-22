@@ -1,6 +1,6 @@
 # Makan Nearby
 
-Expo + TypeScript client for nearby restaurant recommendations. Guests can use location, nearby search, filters, restaurant details, and directions. Favourites require Google sign-in.
+Expo + TypeScript client for nearby restaurant recommendations. Guests can use location, nearby search, filters, restaurant details, and directions. Favourites require Google sign-in. UI styling uses NativeWind with Tailwind CSS utilities.
 
 ## Run
 
@@ -32,5 +32,6 @@ Mock restaurant data is now an explicitly opt-in development fallback only (`EXP
 - `src/data`: development-only mock fallback data
 - `src/features`: discover, restaurant detail, sign-in and saved-place screens
 - `src/components`: reusable presentational controls
+- `tailwind.config.js`: shared NativeWind theme tokens and source paths
 
 Google Places data remains behind the backend API. OAuth client IDs are public client configuration but must still be platform restricted; no service/API secret belongs in this app.

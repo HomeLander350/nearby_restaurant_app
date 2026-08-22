@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Rating } from '../../components/Rating';
 import { RestaurantVisual } from '../../components/RestaurantVisual';
@@ -32,19 +32,108 @@ export function RestaurantDetailScreen({ restaurant, onBack, onRequireAuth }: Pr
   };
   const openNavigation = () => void Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${detail.coordinates.latitude},${detail.coordinates.longitude}&travelmode=driving`).catch(() => Alert.alert('Could not open maps', 'Please try again after installing a maps app.'));
 
-  return <View style={styles.page}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-    <View style={styles.visualWrap}><RestaurantVisual accent={detail.accent} emoji={detail.emoji} size="large" /><Pressable onPress={onBack} style={styles.circle}><Text style={styles.backText}>‹</Text></Pressable><Pressable disabled={saving} onPress={toggleFavorite} style={[styles.circle, styles.heart]}>{saving ? <ActivityIndicator color="#177C50" /> : <Text style={[styles.heartText, saved && styles.saved]}>{saved ? '♥' : '♡'}</Text>}</Pressable></View>
-    <View style={styles.body}><View style={styles.titleRow}><View style={styles.titleArea}><Text style={styles.name}>{detail.name}</Text><Text style={styles.cuisine}>{detail.cuisineLabel}</Text></View><View style={styles.price}><Text style={styles.priceText}>{detail.priceLevel}</Text></View></View>
-      <View style={styles.ratingLine}><Rating rating={detail.rating} reviewCount={detail.reviewCount} /><View style={styles.divider} /><Text style={[styles.open, detail.isOpen === false && styles.closed]}>{detail.closesAt}</Text></View>
-      {error && <Text style={styles.error}>{error}</Text>}<Text style={styles.description}>{detail.description}</Text><View style={styles.tagRow}>{detail.tags.map((tag) => <View key={tag} style={styles.tag}><Text style={styles.tagText}>{tag}</Text></View>)}</View>
-      <View style={styles.infoCard}><Text style={styles.infoTitle}>Getting there</Text><View style={styles.routeMap}><View style={styles.routeLine} /><View style={styles.start}><Text style={styles.startText}>You</Text></View><View style={styles.end}><Text>{detail.emoji}</Text></View><View style={styles.routeLabel}><Text style={styles.routeTitle}>{route ? `${route.durationMinutes} min drive` : 'Loading route…'}</Text><Text style={styles.routeSub}>{route ? `${route.distanceKm.toFixed(1)} km · ${route.summary}` : 'Preparing your route preview'}</Text></View></View><View style={styles.address}><Text style={styles.addressIcon}>⌖</Text><Text style={styles.addressText}>{detail.address}</Text></View></View>
-    </View>
-  </ScrollView><View style={styles.actionBar}><Pressable style={styles.menuButton} onPress={() => Alert.alert('Menu preview', 'Menu details will be connected in a future phase.')}><Text style={styles.menuText}>View menu</Text></Pressable><Pressable style={styles.routeButton} onPress={openNavigation}><Text style={styles.routeText}>➜  Start route</Text></Pressable></View></View>;
-}
+  return (
+    <View className="flex-1 bg-canvas">
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View className="pb-[104px]">
+          <View className="relative m-4 mb-0">
+            <RestaurantVisual accent={detail.accent} emoji={detail.emoji} size="large" />
+            <Pressable
+              className="absolute left-[14px] top-[14px] size-[38px] items-center justify-center rounded-full bg-[#FFFFFFE8]"
+              onPress={onBack}
+            >
+              <Text className="-mt-1 text-[34px] font-light text-[#233128]">‹</Text>
+            </Pressable>
+            <Pressable
+              className="absolute right-[14px] top-[14px] size-[38px] items-center justify-center rounded-full bg-[#FFFFFFE8]"
+              disabled={saving}
+              onPress={toggleFavorite}
+            >
+              {saving ? (
+                <ActivityIndicator color="#177C50" />
+              ) : (
+                <Text className={`text-[25px] ${saved ? 'text-primary' : 'text-[#233128]'}`}>
+                  {saved ? '♥' : '♡'}
+                </Text>
+              )}
+            </Pressable>
+          </View>
 
-const styles = StyleSheet.create({
-  page: { backgroundColor: '#F7FAF6', flex: 1 }, content: { paddingBottom: 104 }, visualWrap: { margin: 16, marginBottom: 0, position: 'relative' }, circle: { alignItems: 'center', backgroundColor: '#FFFFFFE8', borderRadius: 19, height: 38, justifyContent: 'center', left: 14, position: 'absolute', top: 14, width: 38 }, heart: { left: undefined, right: 14 }, backText: { color: '#233128', fontSize: 34, fontWeight: '300', marginTop: -4 }, heartText: { color: '#233128', fontSize: 25 }, saved: { color: '#177C50' },
-  body: { paddingHorizontal: 21, paddingTop: 22 }, titleRow: { alignItems: 'flex-start', flexDirection: 'row', justifyContent: 'space-between' }, titleArea: { flex: 1 }, name: { color: '#1C2A21', fontSize: 25, fontWeight: '800' }, cuisine: { color: '#77847C', fontSize: 14, marginTop: 5 }, price: { backgroundColor: '#E3F3E8', borderRadius: 11, paddingHorizontal: 10, paddingVertical: 6 }, priceText: { color: '#177C50', fontSize: 13, fontWeight: '800' }, ratingLine: { alignItems: 'center', flexDirection: 'row', gap: 9, marginTop: 14 }, divider: { backgroundColor: '#DDE4DE', height: 15, width: 1 }, open: { color: '#168151', fontSize: 12, fontWeight: '700' }, closed: { color: '#C15B4C' }, error: { color: '#B94B3F', fontSize: 12, marginTop: 12 }, description: { color: '#56635B', fontSize: 14, lineHeight: 21, marginTop: 17 }, tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 15 }, tag: { backgroundColor: '#EFF5F0', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 }, tagText: { color: '#516159', fontSize: 12, fontWeight: '700' },
-  infoCard: { backgroundColor: '#FFFFFF', borderColor: '#E4ECE5', borderRadius: 20, borderWidth: 1, marginTop: 24, padding: 15 }, infoTitle: { color: '#2B382F', fontSize: 16, fontWeight: '800', marginBottom: 14 }, routeMap: { backgroundColor: '#EAF1E8', borderRadius: 14, height: 124, overflow: 'hidden', position: 'relative' }, routeLine: { backgroundColor: '#FFFFFF', borderRadius: 16, height: 12, left: 24, position: 'absolute', top: 59, transform: [{ rotate: '-14deg' }], width: '68%' }, start: { alignItems: 'center', backgroundColor: '#177C50', borderColor: '#FFFFFF', borderRadius: 13, borderWidth: 3, height: 26, justifyContent: 'center', left: 20, position: 'absolute', top: 69, width: 26 }, startText: { color: '#FFFFFF', fontSize: 7, fontWeight: '800' }, end: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#177C50', borderRadius: 14, borderWidth: 3, height: 29, justifyContent: 'center', position: 'absolute', right: 24, top: 30, width: 29 }, routeLabel: { backgroundColor: '#FFFFFFE8', borderRadius: 9, bottom: 10, left: 10, paddingHorizontal: 9, paddingVertical: 5, position: 'absolute' }, routeTitle: { color: '#203027', fontSize: 11, fontWeight: '800' }, routeSub: { color: '#748077', fontSize: 9, marginTop: 2 }, address: { alignItems: 'center', flexDirection: 'row', gap: 8, marginTop: 13 }, addressIcon: { color: '#188254', fontSize: 19 }, addressText: { color: '#617067', flex: 1, fontSize: 12 },
-  actionBar: { backgroundColor: '#FFFFFF', borderColor: '#E6ECE7', borderTopWidth: 1, bottom: 0, flexDirection: 'row', gap: 10, left: 0, padding: 14, paddingBottom: 25, position: 'absolute', right: 0 }, menuButton: { alignItems: 'center', borderColor: '#C9D9CE', borderRadius: 14, borderWidth: 1, flex: 1, justifyContent: 'center', paddingVertical: 15 }, menuText: { color: '#177C50', fontSize: 14, fontWeight: '800' }, routeButton: { alignItems: 'center', backgroundColor: '#177C50', borderRadius: 14, flex: 1.35, justifyContent: 'center', paddingVertical: 15 }, routeText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
-});
+          <View className="px-[21px] pt-[22px]">
+            <View className="flex-row items-start justify-between">
+              <View className="flex-1">
+                <Text className="text-[25px] font-extrabold text-ink">{detail.name}</Text>
+                <Text className="mt-[5px] text-sm text-muted">{detail.cuisineLabel}</Text>
+              </View>
+              <View className="rounded-[11px] bg-[#E3F3E8] px-2.5 py-1.5">
+                <Text className="text-[13px] font-extrabold text-primary">{detail.priceLevel}</Text>
+              </View>
+            </View>
+
+            <View className="mt-[14px] flex-row items-center gap-[9px]">
+              <Rating rating={detail.rating} reviewCount={detail.reviewCount} />
+              <View className="h-[15px] w-px bg-[#DDE4DE]" />
+              <Text
+                className={`text-xs font-bold ${detail.isOpen === false ? 'text-[#C15B4C]' : 'text-[#168151]'}`}
+              >
+                {detail.closesAt}
+              </Text>
+            </View>
+
+            {error && <Text className="mt-3 text-xs text-[#B94B3F]">{error}</Text>}
+            <Text className="mt-[17px] text-sm leading-[21px] text-[#56635B]">{detail.description}</Text>
+            <View className="mt-[15px] flex-row flex-wrap gap-[7px]">
+              {detail.tags.map((tag) => (
+                <View className="rounded-[10px] bg-[#EFF5F0] px-2.5 py-1.5" key={tag}>
+                  <Text className="text-xs font-bold text-[#516159]">{tag}</Text>
+                </View>
+              ))}
+            </View>
+
+            <View className="mt-6 rounded-[20px] border border-[#E4ECE5] bg-white p-[15px]">
+              <Text className="mb-[14px] text-base font-extrabold text-[#2B382F]">Getting there</Text>
+              <View className="relative h-[124px] overflow-hidden rounded-[14px] bg-[#EAF1E8]">
+                <View className="absolute left-6 top-[59px] h-3 w-[68%] -rotate-[14deg] rounded-2xl bg-white" />
+                <View className="absolute left-5 top-[69px] size-[26px] items-center justify-center rounded-full border-[3px] border-white bg-primary">
+                  <Text className="text-[7px] font-extrabold text-white">You</Text>
+                </View>
+                <View className="absolute right-6 top-[30px] size-[29px] items-center justify-center rounded-full border-[3px] border-primary bg-white">
+                  <Text>{detail.emoji}</Text>
+                </View>
+                <View className="absolute bottom-2.5 left-2.5 rounded-[9px] bg-[#FFFFFFE8] px-[9px] py-[5px]">
+                  <Text className="text-[11px] font-extrabold text-[#203027]">
+                    {route ? `${route.durationMinutes} min drive` : 'Loading route…'}
+                  </Text>
+                  <Text className="mt-0.5 text-[9px] text-[#748077]">
+                    {route
+                      ? `${route.distanceKm.toFixed(1)} km · ${route.summary}`
+                      : 'Preparing your route preview'}
+                  </Text>
+                </View>
+              </View>
+              <View className="mt-[13px] flex-row items-center gap-2">
+                <Text className="text-[19px] text-[#188254]">⌖</Text>
+                <Text className="flex-1 text-xs text-[#617067]">{detail.address}</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+      </ScrollView>
+
+      <View className="absolute inset-x-0 bottom-0 flex-row gap-2.5 border-t border-[#E6ECE7] bg-white p-[14px] pb-[25px]">
+        <Pressable
+          className="flex-1 items-center justify-center rounded-[14px] border border-[#C9D9CE] py-[15px]"
+          onPress={() => Alert.alert('Menu preview', 'Menu details will be connected in a future phase.')}
+        >
+          <Text className="text-sm font-extrabold text-primary">View menu</Text>
+        </Pressable>
+        <Pressable
+          className="flex-[1.35] items-center justify-center rounded-[14px] bg-primary py-[15px]"
+          onPress={openNavigation}
+        >
+          <Text className="text-sm font-extrabold text-white">➜ Start route</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
