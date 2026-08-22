@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, SafeAreaView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, SafeAreaView, View } from 'react-native';
+
+import './global.css';
 
 import { AuthProvider, useAuth } from './src/features/auth/AuthContext';
 import { LoginScreen } from './src/features/auth/LoginScreen';
@@ -32,10 +34,10 @@ function AppNavigator() {
   }, [afterLogin]);
 
   if (isRestoring) {
-    return <View style={styles.restoring}><ActivityIndicator color="#177C50" /></View>;
+    return <View className="flex-1 items-center justify-center bg-canvas"><ActivityIndicator color="#177C50" /></View>;
   }
 
-  return <SafeAreaView style={styles.safeArea}>
+  return <SafeAreaView className="flex-1 bg-canvas">
     <StatusBar style="dark" />
     {screen === 'login' ? <LoginScreen onBack={() => setScreen(selectedRestaurant ? 'detail' : 'home')} onComplete={onLoginComplete} /> : null}
     {screen === 'favorites' ? <FavoritesScreen onBack={() => setScreen('home')} onSelectRestaurant={selectRestaurant} /> : null}
@@ -43,8 +45,3 @@ function AppNavigator() {
     {screen === 'home' ? <HomeScreen onSelectRestaurant={selectRestaurant} onOpenFavorites={() => { if (requireAuth('favorites')) setScreen('favorites'); }} /> : null}
   </SafeAreaView>;
 }
-
-const styles = StyleSheet.create({
-  safeArea: { backgroundColor: '#F7FAF6', flex: 1 },
-  restoring: { alignItems: 'center', backgroundColor: '#F7FAF6', flex: 1, justifyContent: 'center' },
-});
