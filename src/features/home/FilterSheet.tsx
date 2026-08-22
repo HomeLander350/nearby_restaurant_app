@@ -1,4 +1,4 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 
 import type { PriceLevel } from '../../types/restaurant';
 
@@ -14,30 +14,46 @@ interface FilterSheetProps {
 const distances = [2, 5, 10, 20];
 const prices: (PriceLevel | undefined)[] = [undefined, '$', '$$', '$$$'];
 
-export function FilterSheet({ visible, values, onChange, onClose }: FilterSheetProps) {
-  return <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
-    <Pressable style={styles.backdrop} onPress={onClose} />
-    <View style={styles.sheet}>
-      <View style={styles.handle} />
-      <View style={styles.header}><Text style={styles.title}>Filters</Text><Pressable onPress={onClose}><Text style={styles.done}>Done</Text></Pressable></View>
-      <Text style={styles.label}>Distance</Text>
-      <View style={styles.options}>{distances.map((distance) => <Pressable key={distance} onPress={() => onChange({ ...values, distance })} style={[styles.option, values.distance === distance && styles.selected]}><Text style={[styles.optionText, values.distance === distance && styles.selectedText]}>Within {distance} km</Text></Pressable>)}</View>
-      <Text style={styles.label}>Price range</Text>
-      <View style={styles.options}>{prices.map((price) => { const label = price ?? 'Any'; return <Pressable key={label} onPress={() => onChange({ ...values, price })} style={[styles.option, values.price === price && styles.selected]}><Text style={[styles.optionText, values.price === price && styles.selectedText]}>{label}</Text></Pressable>; })}</View>
-      <Pressable onPress={() => onChange({ distance: 20, price: undefined })} style={styles.reset}><Text style={styles.resetText}>Reset filters</Text></Pressable>
-    </View>
-  </Modal>;
-}
+const optionClass = (selected: boolean) =>
+  `rounded-xl border px-[14px] py-[10px] ${selected ? 'border-primary bg-primary' : 'border-[#E1E8E2] bg-[#F4F7F4]'}`;
 
-const styles = StyleSheet.create({
-  backdrop: { backgroundColor: '#16251B66', bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 },
-  sheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 28, borderTopRightRadius: 28, bottom: 0, padding: 20, paddingBottom: 38, position: 'absolute', width: '100%' },
-  handle: { alignSelf: 'center', backgroundColor: '#D6DED8', borderRadius: 4, height: 5, marginBottom: 17, width: 42 },
-  header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 25 },
-  title: { color: '#1E2B23', fontSize: 21, fontWeight: '800' }, done: { color: '#177C50', fontSize: 15, fontWeight: '800' },
-  label: { color: '#526057', fontSize: 13, fontWeight: '800', marginBottom: 10, textTransform: 'uppercase' },
-  options: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginBottom: 25 },
-  option: { backgroundColor: '#F4F7F4', borderColor: '#E1E8E2', borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 10 },
-  selected: { backgroundColor: '#177C50', borderColor: '#177C50' }, optionText: { color: '#56645B', fontSize: 13, fontWeight: '700' }, selectedText: { color: '#FFFFFF' },
-  reset: { alignItems: 'center', borderColor: '#D8E5DB', borderRadius: 13, borderWidth: 1, paddingVertical: 13 }, resetText: { color: '#177C50', fontWeight: '800' },
-});
+export function FilterSheet({ visible, values, onChange, onClose }: FilterSheetProps) {
+  return (
+    <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
+      <Pressable className="absolute inset-0 bg-[#16251B]/40" onPress={onClose} />
+      <View className="absolute bottom-0 w-full rounded-t-[28px] bg-white px-5 pb-[38px] pt-5">
+        <View className="mb-[17px] h-[5px] w-[42px] self-center rounded bg-[#D6DED8]" />
+        <View className="mb-[25px] flex-row items-center justify-between">
+          <Text className="text-[21px] font-extrabold text-[#1E2B23]">Filters</Text>
+          <Pressable onPress={onClose}><Text className="text-[15px] font-extrabold text-primary">Done</Text></Pressable>
+        </View>
+        <Text className="mb-[10px] text-[13px] font-extrabold uppercase text-[#526057]">Distance</Text>
+        <View className="mb-[25px] flex-row flex-wrap gap-[9px]">
+          {distances.map((distance) => {
+            const selected = values.distance === distance;
+            return (
+              <Pressable key={distance} className={optionClass(selected)} onPress={() => onChange({ ...values, distance })}>
+                <Text className={`text-[13px] font-bold ${selected ? 'text-white' : 'text-[#56645B]'}`}>Within {distance} km</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Text className="mb-[10px] text-[13px] font-extrabold uppercase text-[#526057]">Price range</Text>
+        <View className="mb-[25px] flex-row flex-wrap gap-[9px]">
+          {prices.map((price) => {
+            const label = price ?? 'Any';
+            const selected = values.price === price;
+            return (
+              <Pressable key={label} className={optionClass(selected)} onPress={() => onChange({ ...values, price })}>
+                <Text className={`text-[13px] font-bold ${selected ? 'text-white' : 'text-[#56645B]'}`}>{label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Pressable className="items-center rounded-[13px] border border-[#D8E5DB] py-[13px]" onPress={() => onChange({ distance: 20, price: undefined })}>
+          <Text className="font-extrabold text-primary">Reset filters</Text>
+        </Pressable>
+      </View>
+    </Modal>
+  );
+}
